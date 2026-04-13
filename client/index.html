@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Web Paddle 🎸</title>
+        <style>
+            :root {
+                --bg-color: #0f0f0f;
+                --card-bg: #1a1a1a;
+                --text-color: #e0e0e0;
+                --accent-color: #ffb300;
+                --danger-color: #cf6679;
+                --success-color: #03dac6;
+                --border-color: #333;
+            }
+
+            body {
+                margin: 0;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+                background-color: var(--bg-color);
+                color: var(--text-color);
+                font-family: "Segoe UI", system-ui, sans-serif;
+            }
+
+            #app {
+                background: var(--card-bg);
+                padding: 2rem;
+                border-radius: 12px;
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+                text-align: center;
+                border: 1px solid var(--border-color);
+                width: 320px;
+            }
+
+            h1 {
+                margin: 0 0 1.5rem 0;
+                font-size: 1.2rem;
+                letter-spacing: 3px;
+                color: var(--accent-color);
+                text-transform: uppercase;
+            }
+
+            h2 {
+                margin: 0 0 1.5rem 0;
+                font-size: 0.8rem;
+                letter-spacing: 1px;
+                color: var(--accent-color);
+            }
+
+            .control-group {
+                text-align: left;
+                margin-bottom: 1.2rem;
+            }
+
+            label {
+                display: block;
+                font-size: 0.7rem;
+                font-weight: bold;
+                color: #888;
+                margin-bottom: 5px;
+                text-transform: uppercase;
+            }
+
+            select {
+                width: 100%;
+                background: #252525;
+                color: var(--text-color);
+                border: 1px solid var(--border-color);
+                padding: 8px;
+                border-radius: 6px;
+                outline: none;
+                font-size: 0.85rem;
+            }
+
+            select:focus {
+                border-color: var(--accent-color);
+            }
+
+            #power-btn {
+                background-color: transparent;
+                color: var(--accent-color);
+                border: 2px solid var(--accent-color);
+                padding: 14px;
+                font-size: 0.9rem;
+                font-weight: bold;
+                border-radius: 8px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                margin: 10px 0;
+                width: 100%;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+
+            /* Active State Theme */
+            #power-btn.active {
+                background-color: var(--accent-color);
+                color: var(--bg-color);
+                box-shadow: 0 0 20px rgba(255, 179, 0, 0.4);
+            }
+
+            #status {
+                font-family: "Courier New", monospace;
+                font-size: 0.75rem;
+                color: #666;
+                margin-top: 15px;
+            }
+            #waveform {
+                background: #111;
+                border: 1px solid #333;
+                border-radius: 4px;
+                width: 100%; /* Responsive */
+                height: auto;
+            }
+
+            .live-text {
+                color: var(--success-color) !important;
+            }
+            #app {
+                background: var(--card-bg);
+                padding: 2rem;
+                border-radius: 12px;
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+                text-align: center;
+                border: 1px solid var(--border-color);
+                width: 320px;
+                position: relative; /* For footer positioning if needed */
+            }
+
+            /* Added Footer Styling */
+            footer {
+                margin-top: 2rem;
+                padding-top: 1rem;
+                border-top: 1px solid #252525;
+                font-family: "Courier New", monospace;
+                font-size: 0.65rem;
+                color: #555;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+            }
+
+            footer span {
+                color: var(--accent-color);
+                font-weight: bold;
+            }
+
+            footer a {
+                color: inherit;
+                text-decoration: none;
+                transition: color 0.2s;
+            }
+
+            footer a:hover {
+                color: var(--accent-color);
+            }
+        </style>
+    </head>
+    <body>
+        <div id="app">
+            <h1>Web Paddle</h1>
+            <h2>For Guitar Enthusiast</h2>
+            <div class="control-group">
+                <label>
+                    input device
+                    <span
+                        class="info-icon"
+                        title="for best results, use a wired mics/interfaces. bluetooth will lag"
+                        >ⓘ</span
+                    >
+                </label>
+                <select id="input-select"></select>
+            </div>
+
+            <div class="control-group">
+                <label>
+                    output device
+                    <span
+                        class="info-icon"
+                        title="warning: bluetooth adds 100ms+ latency. use wired headphones for 1ms response."
+                        >ⓘ</span
+                    >
+                </label>
+                <select id="output-select"></select>
+            </div>
+            <div class="control-group">
+                <label>output volume</label>
+                <input
+                    type="range"
+                    id="volume-slider"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value="0.7"
+                />
+                <span id="volume-value">70%</span>
+            </div>
+
+            <button id="power-btn">Power On</button>
+            <p id="status">STATUS: STANDBY</p>
+
+            <div class="visualizer-container">
+                <canvas id="waveform" width="600" height="200"></canvas>
+            </div>
+
+            <footer>
+                BY
+                <a href="https://dhruvik.cc" target="_blank"
+                    ><span>DHRUVIK.CC</span></a
+                >
+            </footer>
+        </div>
+        <script type="module" src="/src/main.js"></script>
+    </body>
+</html>

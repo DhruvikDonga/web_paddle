@@ -1,0 +1,55 @@
+[package]
+name = "web_paddle_client"
+version = "0.1.0"
+authors = ["DhruvikDonga <dongadhruvik@gmail.com>"]
+edition = "2018"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["console_error_panic_hook"]
+
+[dependencies]
+wasm-bindgen = "0.2.92"
+console_error_panic_hook = { version = "0.1.7", optional = true }
+fundsp = "0.23.0"
+cpal = { version = "0.17.3", features = ["wasm-bindgen", "audioworklet"] }
+ringbuf = "0.4.8"
+js-sys = "0.3"
+# Updated web-sys with Audio and Media features
+web-sys = { version = "0.3", features = [
+    "console",
+    "Window",
+    "AudioContext",
+    "AudioContextOptions",
+    "AudioDestinationNode",
+    "AudioNode",
+    "AudioWorklet",
+    "MediaDevices",
+    "MediaStream",
+    "MediaStreamConstraints",
+    "Navigator"
+] }
+
+[dev-dependencies]
+wasm-bindgen-test = "0.3.34"
+
+[profile.release]
+# 1. Level 3 optimization for maximum speed
+opt-level = 3
+
+# 2. Link Time Optimization (LTO)
+# This allows the compiler to optimize across crate boundaries,
+# which is huge for FunDSP's generic-heavy architecture.
+lto = true
+
+# 3. Codegen Units
+# Setting this to 1 prevents the compiler from splitting the
+# code into chunks, allowing for better global optimization.
+codegen-units = 1
+
+# 4. Panic Strategy
+# 'abort' reduces binary size and can slightly improve speed
+# by removing stack unwinding logic.
+panic = "abort"
